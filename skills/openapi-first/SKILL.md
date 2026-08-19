@@ -5,10 +5,10 @@ description: Use whenever a proposal, spec, Issue, plan, task, or implementation
 
 # OpenAPI First
 
-The project has one committed API contract: `openapi.yaml`. Never edit that YAML directly. Build a one-shot JSON change input and use this Skill's runner.
+The project has one committed API contract: `openapi.yaml`. Never edit that YAML directly. Build a one-shot JSON change input and use this Skill's runner. Resolve the directory containing **this** `SKILL.md` first, then invoke its runner by absolute path: `node <skill-directory>/scripts/run.mjs ...`. Never use `node scripts/run.mjs` relative to the target project.
 
 - If HTTP API is in scope, say so and create the contract in the same planning turn. If it is not, record **“无 HTTP API 变更”** in the planning artifact.
-- Before any write, run `node scripts/run.mjs preview --input <json-file>` and show the returned operations, inputs, outputs, status, errors, Links, and diff to the user.
+- Before any write, run `node <skill-directory>/scripts/run.mjs preview --input <json-file>` and show the returned operations, inputs, outputs, status, errors, Links, and diff to the user.
 - Wait for an explicit approval before `apply --input <json-file> --apply`. A new or changed operation is always `planned`.
 - After implementation and acceptance are complete, show the operation and run `mark-implemented --operationId <id> --apply` only with explicit confirmation.
 - Use standard OpenAPI Link Objects under response `links` for values passed between operations.
@@ -16,7 +16,7 @@ The project has one committed API contract: `openapi.yaml`. Never edit that YAML
 
 ## First use
 
-Run `node scripts/run.mjs init` to preview initialization. After approval, run `node scripts/run.mjs init --apply`. This creates only `openapi.yaml`; it appends the tool-neutral gate only when `AGENTS.md` already exists.
+Run `node <skill-directory>/scripts/run.mjs init` to preview initialization. After approval, run `node <skill-directory>/scripts/run.mjs init --apply`. This creates only `openapi.yaml`; it appends the tool-neutral gate only when `AGENTS.md` already exists.
 
 ## Change input
 
