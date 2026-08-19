@@ -111,7 +111,7 @@ export function review(doc) {
   const links = [];
   for (const [path, item] of Object.entries(doc.paths || {})) for (const [method, op] of Object.entries(item || {})) {
     if (!op?.operationId) continue;
-    rows.push({ operationId: op.operationId, method: method.toUpperCase(), path, status: op['x-implementation-status'], authentication: op.security === [] ? 'none' : 'bearerAuth', inputs: (op.parameters || []).map(p => `${p.in}.${p.name}: ${p.description}`), outputs: Object.entries(op.responses || {}).filter(([code]) => code.startsWith('2')).map(([code, response]) => `${code}: ${response.description || 'success'}`) });
+    rows.push({ operationId: op.operationId, method: method.toUpperCase(), path, status: op['x-implementation-status'], authentication: Array.isArray(op.security) && op.security.length === 0 ? 'none' : 'bearerAuth', inputs: (op.parameters || []).map(p => `${p.in}.${p.name}: ${p.description}`), outputs: Object.entries(op.responses || {}).filter(([code]) => code.startsWith('2')).map(([code, response]) => `${code}: ${response.description || 'success'}`) });
     for (const [code, response] of Object.entries(op.responses || {})) for (const link of Object.values(response.links || {})) links.push({ from: op.operationId, response: code, to: link.operationId, parameters: link.parameters || {} });
   }
   return { operations: rows, links };

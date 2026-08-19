@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyChange, skeleton, validateDocument } from '../src/openapi.js';
+import { applyChange, review, skeleton, validateDocument } from '../src/openapi.js';
 
 const change = {
   action: 'add', path: '/products/{product_id}', method: 'get',
@@ -29,6 +29,11 @@ test('validation rejects missing business descriptions and invalid links', () =>
   doc.paths['/products/{product_id}'].get.responses['200'].links = { next: { operationId: 'missing' } };
   assert.match(validateDocument(doc).join('\n'), /needs a domain description/);
   assert.match(validateDocument(doc).join('\n'), /unknown operationId/);
+});
+
+test('review shows an operation-level empty security array as public', () => {
+  const doc = applyChange(skeleton(), { ...change, operation: { ...change.operation, security: [] } });
+  assert.equal(review(doc).operations[0].authentication, 'none');
 });
 
 test('implemented removal requires an explicit breaking-change acknowledgement', () => {

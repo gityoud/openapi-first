@@ -1,10 +1,19 @@
 {
   "name": "@youdang/openapi-first-runtime",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Internal runtime for the openapi-first skill",
   "type": "module",
-  "bin": { "openapi-first-runtime": "bin/openapi-first-runtime.mjs" },
-  "files": ["bin", "src", "templates", "skills", "README.md", "LICENSE"],
+  "bin": {
+    "openapi-first-runtime": "bin/openapi-first-runtime.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "templates",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "test": "node --test",
     "check": "node --check src/cli.js && node --check src/openapi.js"
@@ -13,8 +22,15 @@
     "yaml": "^2.8.1"
   },
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/gityoud/openapi-first.git" },
-  "bugs": { "url": "https://github.com/gityoud/openapi-first/issues" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gityoud/openapi-first.git"
+  },
+  "bugs": {
+    "url": "https://github.com/gityoud/openapi-first/issues"
+  },
   "homepage": "https://github.com/gityoud/openapi-first#readme",
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }
