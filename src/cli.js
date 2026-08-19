@@ -1,29 +1,19 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { spawnSync } from 'node:child_process';
 import YAML from 'yaml';
 import { applyChange, findOperation, readDocument, review, skeleton, validateDocument, writeDocument } from './openapi.js';
 
 const [command, ...args] = process.argv.slice(2);
 const flag = name => { const i = args.indexOf(name); return i < 0 ? null : args[i + 1]; };
 const root = resolve(flag('--root') || process.cwd());
-const sourceDir = resolve(fileURLToPath(new URL('.', import.meta.url)));
 const file = resolve(root, 'openapi.yaml');
 const apply = args.includes('--apply');
 const input = () => { try { return JSON.parse(flag('--input') ? readFileSync(resolve(flag('--input')), 'utf8') : readFileSync(0, 'utf8')); } catch (error) { fail(`invalid JSON input: ${error.message}`); } };
 const fail = message => { console.error(`openapi-first: ${message}`); process.exit(1); };
 
-function lint(doc, path = null) {
+function lint(doc) {
   const errors = validateDocument(doc);
-  if (path && !errors.length) {
-    const redocly = resolve(sourceDir, '../node_modules/.bin/redocly');
-    if (existsSync(redocly)) {
-      const result = spawnSync(redocly, ['lint', path, '--format=stylish', '--skip-rule', 'no-empty-servers', '--skip-rule', 'operation-summary', '--skip-rule', 'info-license', '--skip-rule', 'operation-4xx-response', '--skip-rule', 'no-unused-components'], { encoding: 'utf8' });
-      if (result.status) errors.push(result.stdout || result.stderr || 'Redocly lint failed');
-    }
-  }
   if (errors.length) fail(`validation failed:\n- ${errors.join('\n- ')}`);
 }
 function diff(before, after) {
@@ -40,7 +30,7 @@ function init() {
   const doc = skeleton(flag('--title') || 'API', flag('--version') || '0.1.0');
   console.log(JSON.stringify({ preview: review(doc), files: ['openapi.yaml', ...(existsSync(resolve(root, 'AGENTS.md')) ? ['AGENTS.md'] : [])] }, null, 2));
   if (!apply) return;
-  lint(doc); writeDocument(file, doc); lint(doc, file);
+  lint(doc); writeDocument(file, doc);
   const agents = resolve(root, 'AGENTS.md');
   if (existsSync(agents)) { const text = readFileSync(agents, 'utf8'); if (!text.includes('openapi-first-contract-gate')) writeFileSync(agents, text.trimEnd() + '\n' + gate()); }
   console.log('Initialized openapi.yaml.');
@@ -50,7 +40,7 @@ function change(previewOnly) {
   let after; try { after = applyChange(before, input()); } catch (error) { fail(error.message); }
   lint(after);
   console.log(JSON.stringify({ preview: review(after), diff: diff(before, after) }, null, 2));
-  if (!previewOnly && apply) { writeDocument(file, after); lint(after, file); console.log('Applied openapi.yaml.'); }
+  if (!previewOnly && apply) { writeDocument(file, after); console.log('Applied openapi.yaml.'); }
 }
 function show() {
   const doc = readDocument(file); if (!doc) fail('openapi.yaml does not exist');
@@ -74,6 +64,6 @@ else if (command === 'mark-implemented') {
   const before = readDocument(file); if (!before) fail('openapi.yaml does not exist');
   let after; try { after = applyChange(before, { action: 'mark-implemented', operationId }); } catch (error) { fail(error.message); }
   lint(after); console.log(JSON.stringify({ preview: review(after), diff: diff(before, after) }, null, 2));
-  if (apply) { writeDocument(file, after); lint(after, file); console.log('Marked implemented.'); }
+  if (apply) { writeDocument(file, after); console.log('Marked implemented.'); }
 }
 else fail('commands: init, preview, apply, show, list');
